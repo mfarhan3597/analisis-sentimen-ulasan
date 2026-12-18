@@ -1,8 +1,7 @@
+
 import streamlit as st
 import joblib
-
-# Memuat model AI
-model = joblib.load("model_sentimen.pkl")
+import re
 
 # Konfigurasi halaman
 st.set_page_config(
@@ -11,10 +10,46 @@ st.set_page_config(
     layout="centered"
 )
 
+# Memuat model terbaik
+model = joblib.load("model_sentimen_terbaik.pkl")
+
+# Preprocessing teks
+normalisasi_kata = {
+    "gak": "tidak",
+    "ga": "tidak",
+    "nggak": "tidak",
+    "enggak": "tidak",
+    "ngga": "tidak",
+    "tdk": "tidak",
+    "yg": "yang",
+    "dgn": "dengan",
+    "aja": "saja",
+    "udah": "sudah",
+    "blm": "belum",
+    "bgt": "banget",
+    "krn": "karena",
+    "dr": "dari"
+}
+
+def preprocessing(teks):
+    teks = teks.lower()
+    teks = re.sub(r'[^a-zA-Z0-9\s]', ' ', teks)
+    teks = re.sub(r'\s+', ' ', teks).strip()
+
+    kata = teks.split()
+    kata_normal = [
+        normalisasi_kata.get(k, k) for k in kata
+    ]
+
+    return ' '.join(kata_normal)
+
+
+# Tampilan website
 st.title("📊 Analisis Sentimen Ulasan Produk")
+
 st.write(
-    "Aplikasi ini menggunakan Machine Learning "
-    "untuk mengklasifikasikan ulasan produk menjadi "
+    "Aplikasi Machine Learning untuk "
+    "mengklasifikasikan ulasan produk menjadi "
     "sentimen positif atau negatif."
 )
 
@@ -27,7 +62,10 @@ ulasan = st.text_area(
 
 if st.button("Analisis Sentimen"):
     if ulasan.strip():
-        hasil = model.predict([ulasan])[0]
+
+        teks_bersih = preprocessing(ulasan)
+
+        hasil = model.predict([teks_bersih])[0]
 
         if hasil == "Positive":
             st.success("Sentimen Positif 😊")
@@ -36,5 +74,6 @@ if st.button("Analisis Sentimen"):
 
         st.write("**Ulasan:**", ulasan)
         st.write("**Hasil prediksi:**", hasil)
+
     else:
         st.warning("Silakan masukkan ulasan terlebih dahulu.")

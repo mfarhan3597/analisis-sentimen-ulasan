@@ -1,0 +1,4 @@
+Algoritma,Parameter Terbaik,F1 Macro CV
+Naive Bayes,{'classifier__alpha': 0.5},0.9419454489448578
+Logistic Regression,{'classifier__C': 10},0.9497195402277896
+SVM,{'classifier__C': 1},0.9532184169990134
