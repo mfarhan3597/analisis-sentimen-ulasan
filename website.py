@@ -1,4 +1,4 @@
-﻿import streamlit as st
+import streamlit as st
 import joblib
 import re
 import pandas as pd
@@ -118,7 +118,7 @@ with tab1:
                     "Model prediksi belum dapat dimuat di komputer ini. "
                     "Silakan gunakan aplikasi online untuk mencoba prediksi."
                 )
-                st.caption(str(e))
+                st.exception(e)
 
 
 # ==============================
@@ -396,7 +396,7 @@ with tab2:
     except Exception as e:
 
         st.error("Terjadi kesalahan saat membaca hasil evaluasi.")
-        st.caption(str(e))
+        st.exception(e)
 
 
 # ==============================
