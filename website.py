@@ -2,10 +2,7 @@ import streamlit as st
 import joblib
 import re
 import pandas as pd
-
-# =====================================
-# KONFIGURASI HALAMAN
-# =====================================
+import matplotlib.pyplot as plt
 
 st.set_page_config(
     page_title="Analisis Sentimen Produk",
@@ -13,20 +10,10 @@ st.set_page_config(
     layout="wide"
 )
 
-# =====================================
-# MEMUAT MODEL
-# =====================================
+# Memuat model
+model = joblib.load("model_sentimen_terbaik.pkl")
 
-@st.cache_resource
-def load_model():
-    return joblib.load("model_sentimen_terbaik.pkl")
-
-model = load_model()
-
-# =====================================
-# PREPROCESSING TEKS
-# =====================================
-
+# Normalisasi kata
 normalisasi_kata = {
     "gak": "tidak",
     "ga": "tidak",
@@ -48,96 +35,67 @@ def preprocessing(teks):
     teks = teks.lower()
     teks = re.sub(r'[^a-zA-Z0-9\s]', ' ', teks)
     teks = re.sub(r'\s+', ' ', teks).strip()
-
     kata = teks.split()
     kata_normal = [
         normalisasi_kata.get(k, k) for k in kata
     ]
-
     return ' '.join(kata_normal)
 
-# =====================================
-# HEADER
-# =====================================
 
-st.title("📊 Dashboard Analisis Sentimen Ulasan Produk")
-
+# Judul dashboard
+st.title("📊 Analisis Sentimen Ulasan Produk")
 st.write(
-    "Sistem Machine Learning untuk mengklasifikasikan "
+    "Aplikasi Machine Learning untuk mengklasifikasikan "
     "ulasan produk menjadi sentimen positif atau negatif."
-)
-
-st.caption(
-    "Dataset PRDECT-ID | TF-IDF | Perbandingan 3 Algoritma"
 )
 
 st.divider()
 
-# =====================================
-# RINGKASAN HASIL MODEL
-# =====================================
-
-st.subheader("📈 Ringkasan Hasil Evaluasi")
-
+# Ringkasan hasil model
 col1, col2, col3 = st.columns(3)
 
 col1.metric("Akurasi Terbaik", "95,18%")
 col2.metric("F1-Score Macro", "95,16%")
-col3.metric("Dataset Setelah Pembersihan", "5.393")
-
-st.caption(
-    "Model terbaik berdasarkan hasil pengujian adalah "
-    "Logistic Regression dengan parameter C = 10."
-)
+col3.metric("Jumlah Dataset", "5.393")
 
 st.divider()
 
-# =====================================
-# MENU DASHBOARD
-# =====================================
-
+# Tab dashboard
 tab1, tab2, tab3 = st.tabs([
     "🔍 Analisis Sentimen",
     "📊 Perbandingan Model",
     "ℹ️ Informasi Proyek"
 ])
 
+
 # =====================================
 # TAB 1: ANALISIS SENTIMEN
 # =====================================
 
 with tab1:
-
-    st.subheader("🔍 Prediksi Sentimen Ulasan")
+    st.subheader("Analisis Sentimen Ulasan Produk")
 
     ulasan = st.text_area(
         "Masukkan ulasan produk:",
-        placeholder=(
-            "Contoh: Barang bagus, kualitas baik "
-            "dan pengiriman cepat..."
-        ),
-        height=130
+        placeholder="Contoh: Barang bagus dan berfungsi dengan baik..."
     )
 
-    if st.button("Analisis Sentimen", type="primary"):
-
+    if st.button("Analisis Sentimen"):
         if ulasan.strip():
-
             teks_bersih = preprocessing(ulasan)
             hasil = model.predict([teks_bersih])[0]
 
-            st.write("### Hasil Analisis")
-
             if hasil == "Positive":
-                st.success("😊 Sentimen Positif")
+                st.success("Sentimen Positif 😊")
             else:
-                st.error("😟 Sentimen Negatif")
+                st.error("Sentimen Negatif 😞")
 
             st.write("**Ulasan:**", ulasan)
             st.write("**Hasil prediksi:**", hasil)
-
         else:
             st.warning("Silakan masukkan ulasan terlebih dahulu.")
+
+
 
 # =====================================
 # TAB 2: PERBANDINGAN MODEL
@@ -147,25 +105,18 @@ with tab2:
 
     st.subheader("📊 Perbandingan Algoritma Machine Learning")
 
+    # DATA HASIL EVALUASI
     data_model = pd.DataFrame({
         "Algoritma": [
             "Naive Bayes",
             "Logistic Regression",
             "Linear SVM"
         ],
-        "Akurasi (%)": [
-            94.16,
-            95.18,
-            95.00
-        ],
-        "F1-Score Macro (%)": [
-            94.13,
-            95.16,
-            94.98
-        ]
+        "Akurasi (%)": [94.16, 95.18, 95.00],
+        "F1-Score Macro (%)": [94.13, 95.16, 94.98]
     })
 
-    st.write("**Tabel hasil evaluasi model:**")
+    st.write("### 1. Tabel Hasil Evaluasi")
 
     st.dataframe(
         data_model,
@@ -173,17 +124,84 @@ with tab2:
         hide_index=True
     )
 
-    st.write("**Grafik perbandingan akurasi:**")
+    # GRAFIK AKURASI DAN F1-SCORE
+    st.write("### 2. Grafik Akurasi dan F1-Score")
 
-    grafik = data_model.set_index("Algoritma")[
-        ["Akurasi (%)"]
+    grafik_performa = data_model.set_index("Algoritma")[
+        ["Akurasi (%)", "F1-Score Macro (%)"]
     ]
 
-    st.bar_chart(grafik)
+    st.bar_chart(grafik_performa)
 
-    st.info(
-        "Logistic Regression memperoleh akurasi pengujian "
-        "tertinggi sebesar 95,18% dan F1-Score Macro 95,16%."
+    # GRAFIK CROSS VALIDATION
+    st.write("### 3. Hasil Cross Validation")
+
+    data_cv = pd.DataFrame({
+        "Algoritma": [
+            "Naive Bayes",
+            "Logistic Regression",
+            "Linear SVM"
+        ],
+        "F1-Score CV (%)": [
+            94.19,
+            94.97,
+            95.32
+        ]
+    })
+
+    st.dataframe(
+        data_cv,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    grafik_cv = data_cv.set_index("Algoritma")
+
+    st.bar_chart(grafik_cv)
+
+    # CONFUSION MATRIX
+    st.write("### 4. Confusion Matrix")
+
+    st.caption(
+        "Baris menunjukkan kelas aktual dan kolom menunjukkan "
+        "kelas hasil prediksi."
+    )
+
+    confusion_matrices = {
+        "Naive Bayes": [
+            [545, 19],
+            [44, 471]
+        ],
+        "Logistic Regression": [
+            [546, 18],
+            [34, 481]
+        ],
+        "Linear SVM": [
+            [544, 20],
+            [34, 481]
+        ]
+    }
+
+    for nama, nilai in confusion_matrices.items():
+
+        st.write(f"**{nama}**")
+
+        cm = pd.DataFrame(
+            nilai,
+            index=["Aktual Negative", "Aktual Positive"],
+            columns=["Prediksi Negative", "Prediksi Positive"]
+        )
+
+        st.dataframe(
+            cm,
+            use_container_width=True
+        )
+
+    # KESIMPULAN
+    st.success(
+        "Logistic Regression merupakan model terbaik berdasarkan "
+        "hasil pengujian dengan akurasi 95,18% dan "
+        "F1-Score Macro 95,16%."
     )
 
 # =====================================
@@ -191,8 +209,7 @@ with tab2:
 # =====================================
 
 with tab3:
-
-    st.subheader("ℹ️ Informasi Proyek")
+    st.subheader("Informasi Proyek")
 
     st.markdown("""
     **Judul Proyek**
