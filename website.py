@@ -9,7 +9,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# Memuat model
+# Memuat model terbaik
 model = joblib.load("model_sentimen_terbaik.pkl")
 
 # Normalisasi kata
@@ -41,8 +41,9 @@ def preprocessing(teks):
     return ' '.join(kata_normal)
 
 
-# Judul dashboard
+# JUDUL DASHBOARD
 st.title("📊 Analisis Sentimen Ulasan Produk")
+
 st.write(
     "Aplikasi Machine Learning untuk mengklasifikasikan "
     "ulasan produk menjadi sentimen positif atau negatif."
@@ -50,16 +51,16 @@ st.write(
 
 st.divider()
 
-# Ringkasan hasil model
+# RINGKASAN HASIL MODEL
 col1, col2, col3 = st.columns(3)
 
-col1.metric("Akurasi Terbaik", "95,18%")
-col2.metric("F1-Score Macro", "95,16%")
-col3.metric("Jumlah Dataset", "5.393")
+col1.metric("Akurasi Terbaik", "94,82%")
+col2.metric("F1-Score Macro", "94,79%")
+col3.metric("Jumlah Data Bersih", "5.305")
 
 st.divider()
 
-# Tab dashboard
+# TAB DASHBOARD
 tab1, tab2, tab3 = st.tabs([
     "🔍 Analisis Sentimen",
     "📊 Perbandingan Model",
@@ -94,6 +95,7 @@ with tab1:
         else:
             st.warning("Silakan masukkan ulasan terlebih dahulu.")
 
+
 # =====================================
 # TAB 2: PERBANDINGAN MODEL
 # =====================================
@@ -102,31 +104,53 @@ with tab2:
 
     st.subheader("📊 Perbandingan Algoritma Machine Learning")
 
-    # DATA HASIL EVALUASI
+    # DATA EVALUASI TERBARU
     data_model = pd.DataFrame({
         "Algoritma": [
             "Naive Bayes",
             "Logistic Regression",
-            "Linear SVM"
+            "LinearSVC"
         ],
-        "Akurasi (%)": [94.16, 95.18, 95.00],
-        "F1-Score Macro (%)": [94.13, 95.16, 94.98]
+        "Accuracy (%)": [
+            92.8369,
+            94.8162,
+            94.8162
+        ],
+        "Precision Macro (%)": [
+            93.1166,
+            95.0495,
+            95.0245
+        ],
+        "Recall Macro (%)": [
+            92.7024,
+            94.7017,
+            94.7086
+        ],
+        "F1 Macro (%)": [
+            92.8010,
+            94.7935,
+            94.7948
+        ],
+        "CV F1 Macro (%)": [
+            94.3431,
+            94.7274,
+            94.9421
+        ]
     })
 
-    # 1. TABEL HASIL EVALUASI
     st.write("### 1. Tabel Hasil Evaluasi")
 
     st.dataframe(
-        data_model,
+        data_model.round(2),
         use_container_width=True,
         hide_index=True
     )
 
-    # 2. GRAFIK AKURASI
+    # GRAFIK AKURASI
     st.write("### 2. Grafik Perbandingan Akurasi")
 
     grafik_akurasi = data_model[
-        ["Algoritma", "Akurasi (%)"]
+        ["Algoritma", "Accuracy (%)"]
     ].set_index("Algoritma")
 
     st.bar_chart(
@@ -134,11 +158,11 @@ with tab2:
         horizontal=True
     )
 
-    # 3. GRAFIK F1-SCORE
-    st.write("### 3. Grafik Perbandingan F1-Score Macro")
+    # GRAFIK F1 MACRO
+    st.write("### 3. Grafik Perbandingan F1 Macro")
 
     grafik_f1 = data_model[
-        ["Algoritma", "F1-Score Macro (%)"]
+        ["Algoritma", "F1 Macro (%)"]
     ].set_index("Algoritma")
 
     st.bar_chart(
@@ -146,24 +170,15 @@ with tab2:
         horizontal=True
     )
 
-    # 4. CROSS VALIDATION
+    # CROSS VALIDATION
     st.write("### 4. Hasil Cross Validation")
 
-    data_cv = pd.DataFrame({
-        "Algoritma": [
-            "Naive Bayes",
-            "Logistic Regression",
-            "Linear SVM"
-        ],
-        "F1-Score CV (%)": [
-            94.19,
-            94.97,
-            95.32
-        ]
-    })
+    data_cv = data_model[
+        ["Algoritma", "CV F1 Macro (%)"]
+    ]
 
     st.dataframe(
-        data_cv,
+        data_cv.round(2),
         use_container_width=True,
         hide_index=True
     )
@@ -175,7 +190,7 @@ with tab2:
         horizontal=True
     )
 
-    # 5. CONFUSION MATRIX
+    # CONFUSION MATRIX
     st.write("### 5. Confusion Matrix")
 
     st.caption(
@@ -185,16 +200,16 @@ with tab2:
 
     confusion_matrices = {
         "Naive Bayes": [
-            [545, 19],
-            [44, 471]
+            [530, 20],
+            [56, 455]
         ],
         "Logistic Regression": [
-            [546, 18],
-            [34, 481]
+            [538, 12],
+            [43, 468]
         ],
-        "Linear SVM": [
-            [544, 20],
-            [34, 481]
+        "LinearSVC": [
+            [537, 13],
+            [42, 469]
         ]
     }
 
@@ -213,25 +228,48 @@ with tab2:
             use_container_width=True
         )
 
-    # 6. KESIMPULAN
-    st.write("### 6. Kesimpulan Perbandingan Model")
+    # PARAMETER TERBAIK
+    st.write("### 6. Parameter Terbaik")
+
+    parameter = pd.DataFrame({
+        "Algoritma": [
+            "Naive Bayes",
+            "Logistic Regression",
+            "LinearSVC"
+        ],
+        "Parameter": [
+            "alpha = 0.5",
+            "C = 10",
+            "C = 1"
+        ]
+    })
+
+    st.dataframe(
+        parameter,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # KESIMPULAN
+    st.write("### 7. Kesimpulan Perbandingan Model")
 
     st.success(
-        "Logistic Regression merupakan model terbaik berdasarkan "
-        "hasil pengujian dengan akurasi 95,18% dan "
-        "F1-Score Macro 95,16%."
+        "LinearSVC merupakan model terbaik berdasarkan "
+        "F1 Macro pengujian sebesar 94,79%."
     )
 
     st.info(
-        "Linear SVM memperoleh nilai F1-Score Cross Validation "
-        "tertinggi sebesar 95,32%."
+        "LinearSVC juga memperoleh nilai Cross Validation "
+        "F1 Macro tertinggi sebesar 94,94%."
     )
+
 
 # =====================================
 # TAB 3: INFORMASI PROYEK
 # =====================================
 
 with tab3:
+
     st.subheader("Informasi Proyek")
 
     st.markdown("""
@@ -244,6 +282,10 @@ with tab3:
 
     PRDECT-ID Dataset dari Kaggle.
 
+    **Jumlah Data Setelah Pembersihan**
+
+    5.305 data.
+
     **Tahapan Pengolahan Data**
 
     1. Pengumpulan dataset.
@@ -251,7 +293,7 @@ with tab3:
     3. Preprocessing teks.
     4. Ekstraksi fitur menggunakan TF-IDF.
     5. Pembagian data training dan testing.
-    6. Pelatihan dan tuning model.
+    6. Pelatihan dan hyperparameter tuning.
     7. Evaluasi algoritma.
     8. Deployment aplikasi berbasis Streamlit.
 
@@ -259,11 +301,11 @@ with tab3:
 
     - Multinomial Naive Bayes
     - Logistic Regression
-    - Linear Support Vector Machine
+    - Linear Support Vector Machine (LinearSVC)
 
-    **Algoritma Terbaik**
+    **Model Terbaik**
 
-    Logistic Regression dengan parameter C = 10.
+    LinearSVC dengan parameter C = 1.
 
     **Teknologi**
 
