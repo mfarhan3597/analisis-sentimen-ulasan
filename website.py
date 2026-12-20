@@ -2,6 +2,7 @@ import streamlit as st
 import joblib
 import re
 import pandas as pd
+from pathlib import Path
 
 # ==============================
 # KONFIGURASI HALAMAN
@@ -202,32 +203,25 @@ with tab2:
             # ==============================
 
             st.markdown("### 2. Visualisasi Hasil Eksperimen Kaggle")
+folder_gambar = Path(__file__).resolve().parent / "__results___files"
 
-            st.markdown("#### 2.1 Perbandingan Performa Tiga Algoritma")
-            st.image(
-               "__results___files/__results___24_0.png",
-                width="stretch"
-            )
-            st.markdown("#### 2.2 Confusion Matrix Perbandingan Model")
-            st.image(
-                "__results___files/__results___20_0.png",
-                width="stretch"
-            )
-            st.markdown("#### 2.3 Distribusi Sentimen Ulasan Produk")
-            st.image(
-                "__results___files/__results___6_1.png",
-                width="stretch"
-            )
-            st.markdown("#### 2.4 Persentase Sentimen Ulasan Produk")
-            st.image(
-                "__results___files/__results___6_2.png",
-                width="stretch"
-            )
-            st.markdown("#### 2.5 Distribusi Panjang Ulasan Berdasarkan Sentimen")
-            st.image(
-                "__results___files/__results___7_1.png",
-                width="stretch"
-            )
+daftar_gambar = [
+    ("2.1 Perbandingan Performa Tiga Algoritma", "__results___24_0.png"),
+    ("2.2 Confusion Matrix Perbandingan Model", "__results___20_0.png"),
+    ("2.3 Distribusi Sentimen Ulasan Produk", "__results___6_1.png"),
+    ("2.4 Persentase Sentimen Ulasan Produk", "__results___6_2.png"),
+    ("2.5 Distribusi Panjang Ulasan Berdasarkan Sentimen", "__results___7_1.png")
+]
+
+for judul, nama_file in daftar_gambar:
+    st.markdown(f"#### {judul}")
+
+    lokasi_gambar = folder_gambar / nama_file
+
+    if lokasi_gambar.is_file():
+        st.image(str(lokasi_gambar), width="stretch")
+    else:
+        st.error(f"Gambar tidak ditemukan: {nama_file}")
 
             # ==============================
             # 3. GRAFIK SEMUA METRIK
