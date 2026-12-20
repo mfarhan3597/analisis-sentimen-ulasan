@@ -2,7 +2,6 @@ import streamlit as st
 import joblib
 import re
 import pandas as pd
-import matplotlib.pyplot as plt
 
 st.set_page_config(
     page_title="Analisis Sentimen Produk",
