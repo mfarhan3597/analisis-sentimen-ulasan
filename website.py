@@ -1,4 +1,4 @@
-import streamlit as st
+﻿import streamlit as st
 import joblib
 import re
 import pandas as pd
@@ -10,7 +10,7 @@ from pathlib import Path
 
 st.set_page_config(
     page_title="Analisis Sentimen Produk",
-    page_icon="📊",
+    page_icon="ðŸ“Š",
     layout="wide"
 )
 
@@ -54,7 +54,7 @@ def load_model():
 # JUDUL APLIKASI
 # ==============================
 
-st.title("📊 Sistem Analisis Sentimen Ulasan Produk")
+st.title("ðŸ“Š Sistem Analisis Sentimen Ulasan Produk")
 
 st.write(
     "Aplikasi analisis sentimen ulasan produk menggunakan "
@@ -69,9 +69,9 @@ st.divider()
 # ==============================
 
 tab1, tab2, tab3 = st.tabs([
-    "🔍 Prediksi Sentimen",
-    "📈 Perbandingan Model",
-    "ℹ️ Informasi Proyek"
+    "ðŸ” Prediksi Sentimen",
+    "ðŸ“ˆ Perbandingan Model",
+    "â„¹ï¸ Informasi Proyek"
 ])
 
 
@@ -103,9 +103,9 @@ with tab1:
                 st.subheader("Hasil Analisis")
 
                 if hasil == "Positive":
-                    st.success("Sentimen: POSITIVE 😊")
+                    st.success("Sentimen: POSITIVE ðŸ˜Š")
                 else:
-                    st.error("Sentimen: NEGATIVE 😞")
+                    st.error("Sentimen: NEGATIVE ðŸ˜ž")
 
                 st.write("**Ulasan asli:**")
                 st.write(ulasan)
@@ -191,12 +191,13 @@ with tab2:
             })
 
             st.markdown("### 1. Tabel Perbandingan Kinerja Model")
-
+              
+            
             st.dataframe(
-                tabel,
-                width="stretch",
-                hide_index=True
-            )
+              tabel,
+              use_container_width=True,
+              hide_index=True
+             )
 
             # ==============================
             # 2. LIMA VISUALISASI HASIL KAGGLE
@@ -219,7 +220,7 @@ with tab2:
                 lokasi_gambar = folder_gambar / nama_file
 
                 if lokasi_gambar.is_file():
-                    st.image(str(lokasi_gambar), width="stretch")
+                    st.image(str(lokasi_gambar), use_container_width=True)
                 else:
                     st.error(f"Gambar tidak ditemukan: {nama_file}")
 
@@ -301,9 +302,9 @@ with tab2:
             )
 
             st.dataframe(
-                data_tuning,
-                width="stretch",
-                hide_index=True
+            data_tuning,
+            use_container_width=True,
+            hide_index=True
             )
 
             st.markdown(
@@ -331,7 +332,7 @@ with tab2:
 
             st.dataframe(
                 parameter,
-                width="stretch",
+                use_container_width=True,
                 hide_index=True
             )
 
@@ -365,7 +366,7 @@ with tab2:
 
                 st.dataframe(
                     df_cm,
-                    width="stretch"
+                    use_container_width=True
                 )
 
             # ==============================
@@ -441,3 +442,4 @@ st.divider()
 st.caption(
     "Proyek Machine Learning | Analisis Sentimen Ulasan Produk"
 )
+
