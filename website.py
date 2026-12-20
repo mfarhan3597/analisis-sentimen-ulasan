@@ -3,319 +3,447 @@ import joblib
 import re
 import pandas as pd
 
+# ==============================
+# KONFIGURASI HALAMAN
+# ==============================
+
 st.set_page_config(
     page_title="Analisis Sentimen Produk",
     page_icon="📊",
     layout="wide"
 )
 
-# Memuat model terbaik
-model = joblib.load("model_sentimen_terbaik.pkl")
+# ==============================
+# PREPROCESSING TEKS
+# ==============================
 
-# Normalisasi kata
 normalisasi_kata = {
     "gak": "tidak",
     "ga": "tidak",
     "nggak": "tidak",
-    "enggak": "tidak",
     "ngga": "tidak",
+    "enggak": "tidak",
     "tdk": "tidak",
-    "yg": "yang",
-    "dgn": "dengan",
-    "aja": "saja",
-    "udah": "sudah",
-    "blm": "belum",
     "bgt": "banget",
-    "krn": "karena",
-    "dr": "dari"
+    "aja": "saja",
+    "mantap": "bagus"
 }
 
 def preprocessing(teks):
     teks = teks.lower()
-    teks = re.sub(r'[^a-zA-Z0-9\s]', ' ', teks)
+    teks = re.sub(r'[^a-zA-Z\s]', ' ', teks)
     teks = re.sub(r'\s+', ' ', teks).strip()
+
     kata = teks.split()
-    kata_normal = [
-        normalisasi_kata.get(k, k) for k in kata
-    ]
-    return ' '.join(kata_normal)
+    kata = [normalisasi_kata.get(k, k) for k in kata]
+
+    return " ".join(kata)
 
 
-# JUDUL DASHBOARD
-st.title("📊 Analisis Sentimen Ulasan Produk")
+# ==============================
+# MEMUAT MODEL
+# ==============================
+
+@st.cache_resource
+def load_model():
+    return joblib.load("model_sentimen_terbaik.pkl")
+
+
+# ==============================
+# JUDUL APLIKASI
+# ==============================
+
+st.title("📊 Sistem Analisis Sentimen Ulasan Produk")
 
 st.write(
-    "Aplikasi Machine Learning untuk mengklasifikasikan "
-    "ulasan produk menjadi sentimen positif atau negatif."
+    "Aplikasi analisis sentimen ulasan produk menggunakan "
+    "perbandingan algoritma Machine Learning."
 )
 
 st.divider()
 
-# RINGKASAN HASIL MODEL
-col1, col2, col3 = st.columns(3)
 
-col1.metric("Akurasi Terbaik", "94,82%")
-col2.metric("F1-Score Macro", "94,79%")
-col3.metric("Jumlah Data Bersih", "5.305")
+# ==============================
+# TAB APLIKASI
+# ==============================
 
-st.divider()
-
-# TAB DASHBOARD
 tab1, tab2, tab3 = st.tabs([
-    "🔍 Analisis Sentimen",
-    "📊 Perbandingan Model",
+    "🔍 Prediksi Sentimen",
+    "📈 Perbandingan Model",
     "ℹ️ Informasi Proyek"
 ])
 
 
-# =====================================
-# TAB 1: ANALISIS SENTIMEN
-# =====================================
+# ==============================
+# TAB 1: PREDIKSI SENTIMEN
+# ==============================
 
 with tab1:
+
     st.subheader("Analisis Sentimen Ulasan Produk")
 
     ulasan = st.text_area(
         "Masukkan ulasan produk:",
-        placeholder="Contoh: Barang bagus dan berfungsi dengan baik..."
+        placeholder="Contoh: Barang bagus, kualitas sangat baik dan pengiriman cepat..."
     )
 
-    if st.button("Analisis Sentimen"):
-        if ulasan.strip():
-            teks_bersih = preprocessing(ulasan)
-            hasil = model.predict([teks_bersih])[0]
+    if st.button("Analisis Sentimen", type="primary"):
 
-            if hasil == "Positive":
-                st.success("Sentimen Positif 😊")
-            else:
-                st.error("Sentimen Negatif 😞")
+        if ulasan.strip() == "":
+            st.warning("Silakan masukkan ulasan produk terlebih dahulu.")
 
-            st.write("**Ulasan:**", ulasan)
-            st.write("**Hasil prediksi:**", hasil)
         else:
-            st.warning("Silakan masukkan ulasan terlebih dahulu.")
+            try:
+                model = load_model()
+                teks_bersih = preprocessing(ulasan)
+
+                hasil = model.predict([teks_bersih])[0]
+
+                st.subheader("Hasil Analisis")
+
+                if hasil == "Positive":
+                    st.success("Sentimen: POSITIVE 😊")
+                else:
+                    st.error("Sentimen: NEGATIVE 😞")
+
+                st.write("**Ulasan asli:**")
+                st.write(ulasan)
+
+                st.write("**Hasil preprocessing:**")
+                st.write(teks_bersih)
+
+            except Exception as e:
+                st.error(
+                    "Model prediksi belum dapat dimuat di komputer ini. "
+                    "Silakan gunakan aplikasi online untuk mencoba prediksi."
+                )
+                st.caption(str(e))
 
 
-# =====================================
+# ==============================
 # TAB 2: PERBANDINGAN MODEL
-# =====================================
+# ==============================
 
 with tab2:
 
-    st.subheader("📊 Perbandingan Algoritma Machine Learning")
+    st.subheader("Hasil Evaluasi Perbandingan Model")
 
-    # DATA EVALUASI TERBARU
-    data_model = pd.DataFrame({
-        "Algoritma": [
-            "Naive Bayes",
-            "Logistic Regression",
-            "LinearSVC"
-        ],
-        "Accuracy (%)": [
-            92.8369,
-            94.8162,
-            94.8162
-        ],
-        "Precision Macro (%)": [
-            93.1166,
-            95.0495,
-            95.0245
-        ],
-        "Recall Macro (%)": [
-            92.7024,
-            94.7017,
-            94.7086
-        ],
-        "F1 Macro (%)": [
-            92.8010,
-            94.7935,
-            94.7948
-        ],
-        "CV F1 Macro (%)": [
-            94.3431,
-            94.7274,
-            94.9421
+    st.write(
+        "Perbandingan dilakukan menggunakan hasil evaluasi "
+        "tiga algoritma Machine Learning pada dataset pengujian."
+    )
+
+    try:
+
+        # MEMBACA DATA EVALUASI
+        data_model = pd.read_csv("hasil_evaluasi_model.csv")
+
+        kolom_wajib = [
+            "Model",
+            "Accuracy",
+            "Precision",
+            "Recall",
+            "F1 Macro",
+            "CV F1 Macro",
+            "Best Parameters"
         ]
-    })
 
-    st.write("### 1. Tabel Hasil Evaluasi")
-
-    st.dataframe(
-        data_model.round(2),
-        use_container_width=True,
-        hide_index=True
-    )
-
-    # GRAFIK AKURASI
-    st.write("### 2. Grafik Perbandingan Akurasi")
-
-    grafik_akurasi = data_model[
-        ["Algoritma", "Accuracy (%)"]
-    ].set_index("Algoritma")
-
-    st.bar_chart(
-        grafik_akurasi,
-        horizontal=True
-    )
-
-    # GRAFIK F1 MACRO
-    st.write("### 3. Grafik Perbandingan F1 Macro")
-
-    grafik_f1 = data_model[
-        ["Algoritma", "F1 Macro (%)"]
-    ].set_index("Algoritma")
-
-    st.bar_chart(
-        grafik_f1,
-        horizontal=True
-    )
-
-    # CROSS VALIDATION
-    st.write("### 4. Hasil Cross Validation")
-
-    data_cv = data_model[
-        ["Algoritma", "CV F1 Macro (%)"]
-    ]
-
-    st.dataframe(
-        data_cv.round(2),
-        use_container_width=True,
-        hide_index=True
-    )
-
-    grafik_cv = data_cv.set_index("Algoritma")
-
-    st.bar_chart(
-        grafik_cv,
-        horizontal=True
-    )
-
-    # CONFUSION MATRIX
-    st.write("### 5. Confusion Matrix")
-
-    st.caption(
-        "Baris menunjukkan kelas aktual dan kolom menunjukkan "
-        "kelas hasil prediksi."
-    )
-
-    confusion_matrices = {
-        "Naive Bayes": [
-            [530, 20],
-            [56, 455]
-        ],
-        "Logistic Regression": [
-            [538, 12],
-            [43, 468]
-        ],
-        "LinearSVC": [
-            [537, 13],
-            [42, 469]
+        kolom_hilang = [
+            kolom for kolom in kolom_wajib
+            if kolom not in data_model.columns
         ]
-    }
 
-    for nama, nilai in confusion_matrices.items():
+        if kolom_hilang:
 
-        st.write(f"**{nama}**")
+            st.error(
+                "Kolom berikut tidak ditemukan: "
+                + ", ".join(kolom_hilang)
+            )
 
-        cm = pd.DataFrame(
-            nilai,
-            index=["Aktual Negative", "Aktual Positive"],
-            columns=["Prediksi Negative", "Prediksi Positive"]
+        else:
+
+            metrik = [
+                "Accuracy",
+                "Precision",
+                "Recall",
+                "F1 Macro",
+                "CV F1 Macro"
+            ]
+
+            # ==============================
+            # 1. TABEL PERBANDINGAN
+            # ==============================
+
+            tabel = data_model[["Model"] + metrik].copy()
+
+            for kolom in metrik:
+                tabel[kolom] = (
+                    tabel[kolom] * 100
+                ).round(2)
+
+            tabel = tabel.rename(columns={
+                "Accuracy": "Accuracy (%)",
+                "Precision": "Precision (%)",
+                "Recall": "Recall (%)",
+                "F1 Macro": "F1 Macro (%)",
+                "CV F1 Macro": "CV F1 Macro (%)"
+            })
+
+            st.markdown("### 1. Tabel Perbandingan Kinerja Model")
+
+            st.dataframe(
+                tabel,
+                width="stretch",
+                hide_index=True
+            )
+
+            # ==============================
+            # 2. LIMA VISUALISASI HASIL KAGGLE
+            # ==============================
+
+            st.markdown("### 2. Visualisasi Hasil Eksperimen Kaggle")
+
+            st.markdown("#### 2.1 Perbandingan Performa Tiga Algoritma")
+            st.image(
+               "__results___files/__results___24_0.png",
+                width="stretch"
+            )
+            st.markdown("#### 2.2 Confusion Matrix Perbandingan Model")
+            st.image(
+                "__results___files/__results___20_0.png",
+                width="stretch"
+            )
+            st.markdown("#### 2.3 Distribusi Sentimen Ulasan Produk")
+            st.image(
+                "__results___files/__results___6_1.png",
+                width="stretch"
+            )
+            st.markdown("#### 2.4 Persentase Sentimen Ulasan Produk")
+            st.image(
+                "__results___files/__results___6_2.png",
+                width="stretch"
+            )
+            st.markdown("#### 2.5 Distribusi Panjang Ulasan Berdasarkan Sentimen")
+            st.image(
+                "__results___files/__results___7_1.png",
+                width="stretch"
+            )
+
+            # ==============================
+            # 3. GRAFIK SEMUA METRIK
+            # ==============================
+
+            st.markdown("### 3. Grafik Perbandingan Semua Metrik")
+
+            grafik = data_model.set_index("Model")[metrik] * 100
+
+            grafik.columns = [
+                "Accuracy (%)",
+                "Precision (%)",
+                "Recall (%)",
+                "F1 Macro (%)",
+                "CV F1 Macro (%)"
+            ]
+
+            st.bar_chart(
+                grafik,
+                horizontal=True,
+                height=450
+            )
+
+            # ==============================
+            # 4. GRAFIK ACCURACY
+            # ==============================
+
+            st.markdown("### 4. Grafik Accuracy")
+
+            accuracy = (
+                data_model.set_index("Model")[["Accuracy"]] * 100
+            )
+
+            st.bar_chart(
+                accuracy,
+                horizontal=True
+            )
+
+            # ==============================
+            # 5. GRAFIK F1 MACRO
+            # ==============================
+
+            st.markdown("### 5. Grafik F1 Macro")
+
+            f1 = (
+                data_model.set_index("Model")[["F1 Macro"]] * 100
+            )
+
+            st.bar_chart(
+                f1,
+                horizontal=True
+            )
+
+            # ==============================
+            # 6. GRAFIK CROSS VALIDATION
+            # ==============================
+
+            st.markdown("### 6. Grafik Cross Validation")
+
+            cv = (
+                data_model.set_index("Model")[["CV F1 Macro"]] * 100
+            )
+
+            st.bar_chart(
+                cv,
+                horizontal=True
+            )
+
+            # ==============================
+            # 7. HYPERPARAMETER TUNING
+            # ==============================
+
+            st.markdown("### 7. Hasil Hyperparameter Tuning")
+
+            data_tuning = pd.read_csv(
+                "hasil_hyperparameter_tuning.csv"
+            )
+
+            st.dataframe(
+                data_tuning,
+                width="stretch",
+                hide_index=True
+            )
+
+            st.markdown(
+                "#### Grafik F1 Macro Cross Validation"
+            )
+
+            grafik_tuning = (
+                data_tuning.set_index("Algoritma")[["F1 Macro CV"]] * 100
+            )
+
+            st.bar_chart(
+                grafik_tuning,
+                horizontal=True
+            )
+
+            # ==============================
+            # 8. PARAMETER TERBAIK
+            # ==============================
+
+            st.markdown("### 8. Parameter Terbaik")
+
+            parameter = data_model[
+                ["Model", "Best Parameters"]
+            ]
+
+            st.dataframe(
+                parameter,
+                width="stretch",
+                hide_index=True
+            )
+
+            # ==============================
+            # 9. CONFUSION MATRIX
+            # ==============================
+
+            st.markdown("### 9. Confusion Matrix")
+
+            confusion = {
+                "Naive Bayes": [[530, 20], [56, 455]],
+                "Logistic Regression": [[538, 12], [43, 468]],
+                "LinearSVC": [[537, 13], [42, 469]]
+            }
+
+            for nama, matriks in confusion.items():
+
+                st.write(f"**{nama}**")
+
+                df_cm = pd.DataFrame(
+                    matriks,
+                    index=[
+                        "Aktual Negative",
+                        "Aktual Positive"
+                    ],
+                    columns=[
+                        "Prediksi Negative",
+                        "Prediksi Positive"
+                    ]
+                )
+
+                st.dataframe(
+                    df_cm,
+                    width="stretch"
+                )
+
+            # ==============================
+            # 10. KESIMPULAN
+            # ==============================
+
+            st.markdown("### 10. Kesimpulan Evaluasi")
+
+            st.write(
+                "Berdasarkan hasil pengujian, LinearSVC memperoleh "
+                "nilai F1 Macro tertinggi sebesar 94,79% dan "
+                "CV F1 Macro sebesar 94,94%. "
+                "Logistic Regression memperoleh Accuracy yang sama, "
+                "yaitu 94,82%. "
+                "Dengan demikian, LinearSVC menjadi model terbaik "
+                "berdasarkan F1 Macro pada pengujian ini."
+            )
+
+    except FileNotFoundError:
+
+        st.error(
+            "File evaluasi tidak ditemukan. "
+            "Pastikan semua file CSV dan gambar berada "
+            "dalam folder yang sama dengan website.py."
         )
 
-        st.dataframe(
-            cm,
-            use_container_width=True
-        )
+    except Exception as e:
 
-    # PARAMETER TERBAIK
-    st.write("### 6. Parameter Terbaik")
-
-    parameter = pd.DataFrame({
-        "Algoritma": [
-            "Naive Bayes",
-            "Logistic Regression",
-            "LinearSVC"
-        ],
-        "Parameter": [
-            "alpha = 0.5",
-            "C = 10",
-            "C = 1"
-        ]
-    })
-
-    st.dataframe(
-        parameter,
-        use_container_width=True,
-        hide_index=True
-    )
-
-    # KESIMPULAN
-    st.write("### 7. Kesimpulan Perbandingan Model")
-
-    st.success(
-        "LinearSVC merupakan model terbaik berdasarkan "
-        "F1 Macro pengujian sebesar 94,79%."
-    )
-
-    st.info(
-        "LinearSVC juga memperoleh nilai Cross Validation "
-        "F1 Macro tertinggi sebesar 94,94%."
-    )
+        st.error("Terjadi kesalahan saat membaca hasil evaluasi.")
+        st.caption(str(e))
 
 
-# =====================================
+# ==============================
 # TAB 3: INFORMASI PROYEK
-# =====================================
+# ==============================
 
 with tab3:
 
     st.subheader("Informasi Proyek")
 
-    st.markdown("""
-    **Judul Proyek**
+    st.write("""
+    **Judul Proyek:**
 
     Pengembangan Sistem Analisis Sentimen Ulasan Produk
     Menggunakan Perbandingan Algoritma Machine Learning Berbasis Web.
 
-    **Dataset**
+    **Dataset:** PRDECT-ID Dataset
 
-    PRDECT-ID Dataset dari Kaggle.
+    **Algoritma yang dibandingkan:**
+    1. Naive Bayes
+    2. Logistic Regression
+    3. LinearSVC
 
-    **Jumlah Data Setelah Pembersihan**
+    **Metode ekstraksi fitur:** TF-IDF
 
-    5.305 data.
+    **Evaluasi model:**
+    - Accuracy
+    - Precision
+    - Recall
+    - F1 Macro
+    - Cross Validation
 
-    **Tahapan Pengolahan Data**
-
-    1. Pengumpulan dataset.
-    2. Pembersihan data dan penghapusan duplikat.
-    3. Preprocessing teks.
-    4. Ekstraksi fitur menggunakan TF-IDF.
-    5. Pembagian data training dan testing.
-    6. Pelatihan dan hyperparameter tuning.
-    7. Evaluasi algoritma.
-    8. Deployment aplikasi berbasis Streamlit.
-
-    **Algoritma yang Dibandingkan**
-
-    - Multinomial Naive Bayes
-    - Logistic Regression
-    - Linear Support Vector Machine (LinearSVC)
-
-    **Model Terbaik**
-
-    LinearSVC dengan parameter C = 1.
-
-    **Teknologi**
-
-    Python, Pandas, Scikit-learn, TF-IDF,
-    Joblib, dan Streamlit.
+    **Framework aplikasi:** Streamlit
     """)
+
+
+# ==============================
+# FOOTER
+# ==============================
 
 st.divider()
 
 st.caption(
-    "Proyek Machine Learning Semester 7 | "
-    "Analisis Sentimen Ulasan Produk"
+    "Proyek Machine Learning | Analisis Sentimen Ulasan Produk"
 )
