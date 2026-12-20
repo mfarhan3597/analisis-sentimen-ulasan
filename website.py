@@ -94,8 +94,6 @@ with tab1:
         else:
             st.warning("Silakan masukkan ulasan terlebih dahulu.")
 
-
-
 # =====================================
 # TAB 2: PERBANDINGAN MODEL
 # =====================================
@@ -115,6 +113,7 @@ with tab2:
         "F1-Score Macro (%)": [94.13, 95.16, 94.98]
     })
 
+    # 1. TABEL HASIL EVALUASI
     st.write("### 1. Tabel Hasil Evaluasi")
 
     st.dataframe(
@@ -123,17 +122,32 @@ with tab2:
         hide_index=True
     )
 
-    # GRAFIK AKURASI DAN F1-SCORE
-    st.write("### 2. Grafik Akurasi dan F1-Score")
+    # 2. GRAFIK AKURASI
+    st.write("### 2. Grafik Perbandingan Akurasi")
 
-    grafik_performa = data_model.set_index("Algoritma")[
-        ["Akurasi (%)", "F1-Score Macro (%)"]
-    ]
+    grafik_akurasi = data_model[
+        ["Algoritma", "Akurasi (%)"]
+    ].set_index("Algoritma")
 
-    st.bar_chart(grafik_performa)
+    st.bar_chart(
+        grafik_akurasi,
+        horizontal=True
+    )
 
-    # GRAFIK CROSS VALIDATION
-    st.write("### 3. Hasil Cross Validation")
+    # 3. GRAFIK F1-SCORE
+    st.write("### 3. Grafik Perbandingan F1-Score Macro")
+
+    grafik_f1 = data_model[
+        ["Algoritma", "F1-Score Macro (%)"]
+    ].set_index("Algoritma")
+
+    st.bar_chart(
+        grafik_f1,
+        horizontal=True
+    )
+
+    # 4. CROSS VALIDATION
+    st.write("### 4. Hasil Cross Validation")
 
     data_cv = pd.DataFrame({
         "Algoritma": [
@@ -156,10 +170,13 @@ with tab2:
 
     grafik_cv = data_cv.set_index("Algoritma")
 
-    st.bar_chart(grafik_cv)
+    st.bar_chart(
+        grafik_cv,
+        horizontal=True
+    )
 
-    # CONFUSION MATRIX
-    st.write("### 4. Confusion Matrix")
+    # 5. CONFUSION MATRIX
+    st.write("### 5. Confusion Matrix")
 
     st.caption(
         "Baris menunjukkan kelas aktual dan kolom menunjukkan "
@@ -196,11 +213,18 @@ with tab2:
             use_container_width=True
         )
 
-    # KESIMPULAN
+    # 6. KESIMPULAN
+    st.write("### 6. Kesimpulan Perbandingan Model")
+
     st.success(
         "Logistic Regression merupakan model terbaik berdasarkan "
         "hasil pengujian dengan akurasi 95,18% dan "
         "F1-Score Macro 95,16%."
+    )
+
+    st.info(
+        "Linear SVM memperoleh nilai F1-Score Cross Validation "
+        "tertinggi sebesar 95,32%."
     )
 
 # =====================================
