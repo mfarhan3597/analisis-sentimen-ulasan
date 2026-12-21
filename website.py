@@ -10,7 +10,7 @@ from pathlib import Path
 
 st.set_page_config(
     page_title="Analisis Sentimen Produk",
-    page_icon="ðŸ“Š",
+    page_icon="📊",
     layout="wide"
 )
 
@@ -54,7 +54,7 @@ def load_model():
 # JUDUL APLIKASI
 # ==============================
 
-st.title("ðŸ“Š Sistem Analisis Sentimen Ulasan Produk")
+st.title("📊 Sistem Analisis Sentimen Ulasan Produk")
 
 st.write(
     "Aplikasi analisis sentimen ulasan produk menggunakan "
@@ -69,9 +69,9 @@ st.divider()
 # ==============================
 
 tab1, tab2, tab3 = st.tabs([
-    "ðŸ” Prediksi Sentimen",
-    "ðŸ“ˆ Perbandingan Model",
-    "â„¹ï¸ Informasi Proyek"
+    "🔍 Prediksi Sentimen",
+    "📈 Perbandingan Model",
+    "ℹ️ Informasi Proyek"
 ])
 
 
@@ -103,9 +103,9 @@ with tab1:
                 st.subheader("Hasil Analisis")
 
                 if hasil == "Positive":
-                    st.success("Sentimen: POSITIVE ðŸ˜Š")
+                    st.success("Sentimen: POSITIVE 😊")
                 else:
-                    st.error("Sentimen: NEGATIVE ðŸ˜ž")
+                    st.error("Sentimen: NEGATIVE 😞")
 
                 st.write("**Ulasan asli:**")
                 st.write(ulasan)
