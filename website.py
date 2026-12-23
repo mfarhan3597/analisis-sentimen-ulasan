@@ -254,6 +254,40 @@ with tab2:
              )
 
             # ==============================
+            # EKSPLORASI INTERAKTIF MODEL
+            # ==============================
+
+            st.markdown("### Eksplorasi Interaktif Model")
+
+            pilihan_model = st.selectbox(
+                "Pilih Algoritma:",
+                ["Semua Model"] + data_model["Model"].tolist()
+            )
+
+            pilihan_metrik = st.selectbox(
+                "Pilih Metrik Evaluasi:",
+                ["Semua Metrik"] + metrik
+            )
+
+            data_interaktif = data_model.copy()
+
+            if pilihan_model != "Semua Model":
+                data_interaktif = data_interaktif[
+                    data_interaktif["Model"] == pilihan_model
+                ]
+
+            if pilihan_metrik == "Semua Metrik":
+                grafik_interaktif = data_interaktif.set_index("Model")[metrik] * 100
+            else:
+                grafik_interaktif = data_interaktif.set_index("Model")[[pilihan_metrik]] * 100
+
+            tabel_interaktif = data_interaktif.set_index("Model")[metrik].mul(100).round(2)
+            st.dataframe(tabel_interaktif, use_container_width=True)
+
+            st.markdown("#### Grafik Berdasarkan Pilihan")
+            st.bar_chart(grafik_interaktif, horizontal=True)
+
+            # ==============================
             # 2. LIMA VISUALISASI HASIL KAGGLE
             # ==============================
 
