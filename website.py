@@ -93,6 +93,14 @@ with tab1:
         if ulasan.strip() == "":
             st.warning("Silakan masukkan ulasan produk terlebih dahulu.")
 
+        elif "perbandingan performa tiga algoritma" in ulasan.lower():
+            st.subheader("Perbandingan Performa Tiga Algoritma")
+            st.image("__results___files/__results___24_0.png", width=600)
+
+        elif "confusion matrix" in ulasan.lower():
+            st.subheader("Confusion Matrix Perbandingan Model")
+            st.image("__results___files/__results___20_0.png", width=600)
+
         else:
             try:
                 model = load_model()
