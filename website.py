@@ -111,12 +111,6 @@ with tab1:
 
                 st.markdown(f"### {label} {ikon}")
 
-                st.write("**Ulasan asli:**")
-                st.write(ulasan)
-
-                st.write("**Hasil preprocessing:**")
-                st.write(teks_bersih)
-
                 # Visualisasi tambahan hasil prediksi
                 col_teks, col_skor = st.columns(2)
 
@@ -145,6 +139,13 @@ with tab1:
                             persentase = nilai[nama_kelas]
                             st.write(f"**{nama_kelas}: {persentase:.1f}%**")
                             st.progress(int(round(persentase)))
+
+                st.write("**Ulasan asli:**")
+                st.write(ulasan)
+
+                st.write("**Hasil preprocessing:**")
+                st.write(teks_bersih)
+
 
             except Exception as e:
                 st.error(
