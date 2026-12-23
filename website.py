@@ -114,7 +114,7 @@ with tab1:
                 st.markdown(
                     f"""
                     <div style="border: 2px solid {warna}; border-radius: 14px; padding: 24px; text-align: center; margin: 12px 0;">
-                        <div style="font-size: 48px;">{ikon}</div>
+                        <div style="font-size: 24px;">{ikon}</div>
                         <div style="font-size: 24px; font-weight: 700; color: {warna}; margin-top: 8px;">{label}</div>
                         <div style="font-size: 14px; margin-top: 6px;">Hasil klasifikasi ulasan produk</div>
                     </div>
