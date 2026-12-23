@@ -128,6 +128,35 @@ with tab1:
                 st.write("**Hasil preprocessing:**")
                 st.write(teks_bersih)
 
+                # Visualisasi tambahan hasil prediksi
+                col_teks, col_skor = st.columns(2)
+
+                with col_teks:
+                    st.markdown("### Original Text")
+                    st.write(ulasan)
+                    st.markdown("### Prediction")
+                    st.write(label)
+
+                with col_skor:
+                    st.markdown("### Prediction Probability")
+                    st.caption("Skor relatif model untuk visualisasi, bukan probabilitas terkalibrasi.")
+
+                    classifier = model.named_steps["classifier"]
+                    kelas = classifier.classes_
+                    skor = float(model.decision_function([teks_bersih])[0])
+                    skor_aman = max(-20.0, min(20.0, skor))
+                    nilai_kelas_1 = 100.0 / (1.0 + __import__("math").exp(-skor_aman))
+                    nilai = {
+                        str(kelas[0]): 100.0 - nilai_kelas_1,
+                        str(kelas[1]): nilai_kelas_1,
+                    }
+
+                    for nama_kelas in ("Negative", "Positive"):
+                        if nama_kelas in nilai:
+                            persentase = nilai[nama_kelas]
+                            st.write(f"**{nama_kelas}: {persentase:.1f}%**")
+                            st.progress(int(round(persentase)))
+
             except Exception as e:
                 st.error(
                     "Model prediksi belum dapat dimuat di komputer ini. "
