@@ -102,6 +102,13 @@ with tab1:
 
                 st.subheader("Hasil Analisis")
 
+                if hasil == "Positive":
+                    ikon = "😊"
+                    label = "SENTIMEN POSITIF"
+                else:
+                    ikon = "😞"
+                    label = "SENTIMEN NEGATIF"
+
                 st.markdown(f"### {label} {ikon}")
 
                 st.write("**Ulasan asli:**")
