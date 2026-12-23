@@ -101,6 +101,18 @@ with tab1:
             st.subheader("Confusion Matrix Perbandingan Model")
             st.image("__results___files/__results___20_0.png", width=600)
 
+        elif "distribusi sentimen ulasan produk" in ulasan.lower():
+            st.subheader("Distribusi Sentimen Ulasan Produk")
+            st.image("__results___files/__results___6_1.png", width=600)
+
+        elif "persentase sentimen ulasan produk" in ulasan.lower():
+            st.subheader("Persentase Sentimen Ulasan Produk")
+            st.image("__results___files/__results___6_2.png", width=600)
+
+        elif "distribusi panjang ulasan berdasarkan sentimen" in ulasan.lower():
+            st.subheader("Distribusi Panjang Ulasan Berdasarkan Sentimen")
+            st.image("__results___files/__results___7_1.png", width=600)
+
         else:
             try:
                 model = load_model()
