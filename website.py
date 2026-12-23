@@ -220,7 +220,7 @@ with tab2:
                 lokasi_gambar = folder_gambar / nama_file
 
                 if lokasi_gambar.is_file():
-                    st.image(str(lokasi_gambar), use_container_width=True)
+                    st.image(str(lokasi_gambar), width=600)
                 else:
                     st.error(f"Gambar tidak ditemukan: {nama_file}")
 
